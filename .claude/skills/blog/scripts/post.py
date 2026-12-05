@@ -56,7 +56,7 @@ def cmd_promote(a):
         sys.exit('front matter が見つかりません。')
     fm = m.group(1)
     for key in ('title', 'description'):
-        v = re.search(rf'^{key}:\s*(.*)$', fm, re.M)
+        v = re.search(rf'^{key}:[ \t]*(.*)$', fm, re.M)
         if not v or v.group(1).strip() in ('', '""', "''"):
             sys.exit(f'front matter の {key} が空です。埋めてから promote してください。')
     text = text.replace(TEMPLATE_NOTE + '\n', '')
