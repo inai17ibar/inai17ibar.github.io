@@ -4,3 +4,5 @@ _site
 .jekyll-metadata
 vendor
 .bundle
+# ブログの素材（音声の文字起こし・メモ）。コミットしない
+.blog-inbox/
