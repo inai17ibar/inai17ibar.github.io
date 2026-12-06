@@ -33,12 +33,8 @@ PREVIEW = re.compile(r'(次の章|次章|次の節|次節|続く章)(では|で|
 BOLD_LAST = re.compile(r'(\*\*[^*]+\*\*|<(b|strong)>[^<]+</(b|strong)>)[。！!]?\s*$')
 
 
-LABEL = re.compile(r'\s+[—―]\s+[A-Za-z][A-Za-z0-9 &/\'.-]*$')   # 「— English Label」
-
-
 def heading_kind(text):
-    t = LABEL.sub('', text)
-    t = re.sub(r'\{[^}]*\}\s*$', '', t).strip()
+    t = re.sub(r'\{[^}]*\}\s*$', '', text).strip()
     t = re.sub(r'^(第\s*\d+\s*章|序章|終章|\d+[.．])\s*', '', t).strip()
     t = re.sub(r'[。！!]+$', '', t)
     if t.endswith(('？', '?')):

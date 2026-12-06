@@ -19,7 +19,7 @@
 import re
 import sys
 
-SKIP = ('#', '!', 'http', ':::', '|', '```', '-', '>', '<', '{%', '{{')
+SKIP = ('#', '!', 'http', ':::', '|', '```', '-', '>', '<', '{%', '{{')   # 最後の2つは Jekyll の Liquid
 
 
 def opts(argv):

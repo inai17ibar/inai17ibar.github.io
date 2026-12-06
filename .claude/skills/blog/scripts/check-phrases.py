@@ -4,8 +4,6 @@
   python3 check-phrases.py article.md [--allow 語,語] [--bang 4] [--emoji 5]
 
 当たりを行番号つきで出し、1件でもあれば終了コード 1 を返す。
-inai17ibar.github.io 向けの変更: 見出し末尾の「 — English Label」は検査から外す。
-太字は記事全体で1か所ではなく、H2 の節ごとに1か所までにする。Liquid の行（{% %} {{ }}）は見ない。
 当たった文は語だけを差し替えず、その文で言いたいことを決めてから書き直す。
 記事の主題として必要な語は --allow で外す（例: --allow 土台,道具）。
 コードブロック・URL・画像の行は語の検査から外す。front matter の title も見ない。
@@ -36,8 +34,6 @@ WORDS = [
     (r'の正体|こそが|本丸|王道|生命線', '決め台詞の語彙', '行動・具体例・数字で言う'),
     (r'〜[！!。]*$', '文末の波線', '「。」か「！」で終える'),
 ]
-# 見出しの末尾の英語ラベル（「## 見つかったこと — The Finding」）
-LABEL = re.compile(r'\s+[—―]\s+[A-Za-z][A-Za-z0-9 &/\'.-]*$')
 EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-➿⬀-⯿]')
 
 
@@ -72,8 +68,7 @@ def check(text, allow, bang_max, emoji_max):
     text = re.sub(r'\A---\n.*?\n---\n', lambda m: '\n' * m.group(0).count('\n'), text, flags=re.S)
     lines = text.split('\n')
     in_code = in_note = False
-    bangs = emojis = sec_bolds = 0
-    sec_line = 1
+    bangs = emojis = bolds = 0
     prev_kind, prev_line = None, 0      # 直前の中身のある行の種類（card / note_end / heading / text）
     for i, raw in enumerate(lines, 1):
         line = raw.rstrip()
@@ -84,18 +79,13 @@ def check(text, allow, bang_max, emoji_max):
             in_code = not in_code
             prev_kind = 'code'
             continue
-        if in_code or not s or s.startswith(('{%', '{{')):
+        if in_code or not s or s.startswith(('{%', '{{')):   # Jekyll の Liquid の行は見ない
             continue
         is_heading = bool(re.match(r'#{1,6} ', s))
         is_card = bool(re.match(r'https?://\S+$', s))
         is_image = s.startswith('![') or s.startswith('<img')
         # 形の検査
         if is_heading:
-            if s.startswith('## '):
-                if sec_bolds > 1:
-                    out.append(f'{sec_line}: 節の太字が{sec_bolds}か所（1節に1か所まで）')
-                sec_bolds, sec_line = 0, i
-            s = LABEL.sub('', s)
             h = s.lstrip('# ')
             if EMOJI.search(h):
                 out.append(f'{i}: 見出しに絵文字: {s}')
@@ -128,7 +118,7 @@ def check(text, allow, bang_max, emoji_max):
                     out.append(f'{i}: {name}「{m.group(0)}」→ {fix}')
             if not is_heading:
                 bangs += len(re.findall(r'[！!]', body))
-                sec_bolds += len(re.findall(r'\*\*[^*]+\*\*', body))
+                bolds += len(re.findall(r'\*\*[^*]+\*\*', body))
                 emojis += len(EMOJI.findall(body))
                 if len(re.findall(r'`[^`]+`', s)) >= 2:
                     out.append(f'{i}: 1段落にインラインコードが2つ以上。日本語で言うか、1つに絞る')
@@ -146,8 +136,8 @@ def check(text, allow, bang_max, emoji_max):
         out.append(f'全体: 本文の「！」が{bangs}か所（{bang_max}か所まで。山場だけに置く）')
     if emojis > emoji_max:
         out.append(f'全体: 絵文字が{emojis}個（{emoji_max}個まで。文末のワンポイントだけ）')
-    if sec_bolds > 1:
-        out.append(f'{sec_line}: 節の太字が{sec_bolds}か所（1節に1か所まで）')
+    if bolds > 1:
+        out.append(f'全体: 本文の太字が{bolds}か所（読み飛ばされると事故になる1か所まで）')
     return out
 
 

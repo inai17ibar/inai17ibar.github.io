@@ -18,7 +18,6 @@
 import re
 import sys
 
-LABEL = re.compile(r'\s+[—―]\s+[A-Za-z][A-Za-z0-9 &/\'.-]*$')   # 「— English Label」
 EN = r'[A-Za-z0-9:\'._-]+( [A-Za-z0-9:\'._-]+)*'
 
 
@@ -44,7 +43,7 @@ def main(argv):
         if in_code:
             continue
         if line.startswith('#'):
-            h = re.sub(EN, 'A', LABEL.sub('', line).lstrip('# ')).replace(' ', '')
+            h = re.sub(EN, 'A', line.lstrip('# ')).replace(' ', '')
             if '、' in h and len(h) < 22:
                 hits.append(f'{i}: タメ（短い見出しの読点）: {line}')
             if '、' not in h and len(h) >= 22:
